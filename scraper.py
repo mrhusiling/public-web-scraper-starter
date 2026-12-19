@@ -1,4 +1,4 @@
-"""Public directory scraper starter with retry logic and domain deduplication."""
+"""Public directory scraper starter with retry logic, domain deduplication, and styled Excel output."""
 
 from __future__ import annotations
 
@@ -69,6 +69,34 @@ def parse_and_dedupe(html_text: str) -> tuple[list[dict], int]:
     return clean_rows, dupes_dropped
 
 
+def export_xlsx(rows: list[dict], out_path: Path) -> None:
+    import openpyxl
+    from openpyxl.styles import Font, PatternFill
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Scraped Listings"
+    ws.append(["Company", "City", "Category", "Avg Quote (USD)", "Domain"])
+
+    hdr_fill = PatternFill("solid", fgColor="0369A1")
+    hdr_font = Font(bold=True, color="FFFFFF")
+    for cell in ws[1]:
+        cell.fill = hdr_fill
+        cell.font = hdr_font
+
+    for r in rows:
+        ws.append([r["company"], r["city"], r["category"], r["avg_quote_usd"], r["domain"]])
+        ws.cell(row=ws.max_row, column=4).number_format = "$#,##0.00"
+
+    ws.freeze_panes = "A2"
+    for col in ws.columns:
+        max_len = max(len(str(c.value or "")) for c in col)
+        ws.column_dimensions[col[0].column_letter].width = min(max_len + 4, 42)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(out_path)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Parse and deduplicate public directory HTML listings.")
     ap.add_argument("--input", type=Path, default=Path("sample_data/sample_directory.html"))
@@ -84,8 +112,9 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(rows)
 
+    export_xlsx(rows, args.output.with_suffix(".xlsx"))
     args.output.with_suffix(".json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
-    print(f"[DONE] Exported {len(rows)} unique rows (dropped {dupes} duplicates) -> {args.output}")
+    print(f"[DONE] Exported {len(rows)} unique rows (dropped {dupes} duplicates) -> {args.output}, .xlsx, .json")
 
 
 if __name__ == "__main__":
