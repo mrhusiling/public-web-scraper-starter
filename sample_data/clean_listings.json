@@ -1,0 +1,30 @@
+[
+  {
+    "company": "Ap** Bu******",
+    "city": "Austin, TX",
+    "category": "General Contractor",
+    "avg_quote_usd": 149.0,
+    "domain": "ap**bu******.example"
+  },
+  {
+    "company": "Ha**** St****",
+    "city": "Seattle, WA",
+    "category": "Commercial Design",
+    "avg_quote_usd": 220.0,
+    "domain": "ha****st****.example"
+  },
+  {
+    "company": "Me*** Lo*******",
+    "city": "Chicago, IL",
+    "category": "Freight",
+    "avg_quote_usd": 185.0,
+    "domain": "me***lo*******.example"
+  },
+  {
+    "company": "Su**** Su****",
+    "city": "Denver, CO",
+    "category": "Wholesale",
+    "avg_quote_usd": 310.0,
+    "domain": "su****su****.example"
+  }
+]
